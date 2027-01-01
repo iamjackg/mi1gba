@@ -22,6 +22,8 @@
 /docs/images/*
 # These have art of our own in them. tools/screenshots.py makes them.
 !/docs/images/*.png
+# Photos of the game running on a GBA, shown in the README.
+!/docs/images/photos.jpg
 
 /tools/*
 !/tools/*.c

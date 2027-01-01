@@ -16,13 +16,9 @@ Quite excitingly, if built from the Special Edition it also includes **full voic
 
 The interface has been completely rebuilt to work with the GBA's layout, and was inspired by the GBA version of Broken Sword. You now control Guybrush directly with the D-pad, and items and exits show up as hotspots you can highlight either by moving close to them or by pressing L/R. Similarly to MI2SE, the list of available verbs for each object has been trimmed down to just the ones that actually do something useful (or result in a joke of some sort) which makes things a lot more manageable.
 
-Here are some screenshots featuring some Similar But Legally Distinct Pixel Art™ to give you an idea of what the interface looks like.
+Here it is running on my GBA, to give you an idea of what the interface looks like.
 
-|                                                                                                                                                                       |                                                                                                     |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| ![Dudeguy Fourhood next to an old man who's fishing on a pier. The bottom of the screen says "Talk to old guy", with a picture of the A button](docs/images/game.png) | ![A list of four things that Dudeguy can say](docs/images/dialogue.png)                             |
-| ![The inventory, with a rubber duck, a waffle and a flashlight](docs/images/inventory.png)                                                                            | ![The pause menu, with settings for the volume, the voices and the language](docs/images/pause.png) |
-| ![Dudeguy says "Hi! My name's Dudeguy Fourhood."](docs/images/speech.png)                                                                                             | ![The screen for saving, with a picture of a saved game](docs/images/saves.png)                     |
+![Six photos of a Game Boy Advance running the game: the title screen, Guybrush in the SCUMM Bar with "Look at fireplace" at the bottom, a choice of three things to say to the pirates, the inventory with a pot in it, the pause menu and the screen for loading a saved game](docs/images/photos.jpg)
 
 Other neat features:
 

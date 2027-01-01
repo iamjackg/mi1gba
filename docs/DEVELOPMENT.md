@@ -345,9 +345,9 @@ and `src/hints.cpp` checks the conditions while the game is paused.
 
 `tools/hints.py` also changes a few things. Two hints told you to click, so they're worded for the GBA's buttons. The hints at the end of the list, which are about Melee Island, don't show up anymore once you've sailed away.
 
-## The pictures in the README
+## Pictures without the game's art
 
-They're drawn by the interpreter, with a room, characters, items, a font and text of our own in place of the game's, so that they don't have any of its art in them. If you change how something looks, make them again:
+`tools/screenshots.py` makes pictures of the interface that you can share. They're drawn by the interpreter, with a room, characters, items, a font and text of our own in place of the game's, so that they don't have any of its art in them. If you change how something looks, make them again:
 
     make host
     tools/screenshots.py build/mi1/game.bin build/scumm-host docs/images
@@ -355,7 +355,8 @@ They're drawn by the interpreter, with a room, characters, items, a font and tex
 ## What goes in the repository
 
 The Git repository only contains our own code and notes. Everything that comes from the game stays
-out of it, including the ROMs and the recordings in `soundfont-test/out`.
+out of it, including the ROMs and the recordings in `soundfont-test/out`. The
+exception is the photos in the README, which show the game running on a GBA.
 
 `.gitignore` ignores every file that it doesn't list as allowed, so new kinds of files are left out
 until you add them there. Before you do, check that they don't have any of the game's pictures,
@@ -383,7 +384,7 @@ sounds or dialogue in them.
 | `tools/special.py`                                               | Reads the special edition's files, and finds the recording of each line                                    |
 | `tools/italian.py`                                               | Finds the Italian text of each phrase, and corrects some of it                                             |
 | `tools/italian_floppy.map`, `tools/floppymap.py`                 | Which phrase of the Italian floppy version is which one of the CD's, and the program that finds out        |
-| `tools/screenshots.py`                                           | Makes the pictures in the README                                                                           |
+| `tools/screenshots.py`                                           | Makes pictures of the interface with our own art                                                           |
 | `tools/finder.py`                                                | Recognizes the versions of the game                                                                        |
 | `tools/translate.py`                                             | Finds the phrases in the scripts                                                                           |
 | `tools/phrases.py`, `tools/phrases.h`                            | List what the Italian phrases are in English, for the test programs                                        |
