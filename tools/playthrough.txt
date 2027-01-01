@@ -1,0 +1,679 @@
+== The title and the lookout
+room 33
+== The SCUMM Bar
+enter 428 door
+room 28
+talk 322 important-looking pirates
+chat want to be a pirate | mastering the sword | art of thievery | treasure hunting | running along
+while room 0 = 28 # the cook stops him if he's on his way back already
+until personroom 6 = 28
+until personx 6 < 300
+enter 316 door
+wait 40
+end
+room 41
+pickup 567 pot
+pickup 566 hunk of meat
+open 564 door
+while var 272 < 2
+go 340 130
+go 260 130
+end
+go 340 130
+pickup 568 fish
+own 568 fish
+== The circus
+enter 570 door
+room 28
+enter 315 door
+room 33
+walk 426 cliffside
+room 38
+walk 487 path
+room 85
+walk 912 clearing
+room 52
+walk 621 circus tent # the game stops him halfway up the hill
+walk 621 circus tent
+room 51
+chat ahem | OK, I'll do it | sounds good | Of course I have a helmet
+give 567 pot to 3 Fettucini
+chat nibboB
+room 52
+== Shopping in the village
+walk 622 path
+room 85
+walk 917 village
+room 33
+walk 427 archway
+room 35
+talk 441 Citizen
+chat Dominique | how much | buy | I'll take | yes | okay | sure
+enter 444 door
+room 29
+pickup 377 chicken
+go 300 107 # the fortune teller starts talking when he gets close to her
+chat mighty pirate | *
+enter 367 door
+room 35
+walk 451 archway
+room 34
+enter 437 door
+room 30
+pickup 388 sword
+pickup 396 shovel
+talk 394 storekeeper or use 399 bell
+say sword
+say want it | *
+chat shovel | want it | browse
+enter 387 door
+room 34
+walk 433 archway
+room 35
+walk 450 archway
+room 33
+walk 426 cliffside
+room 38
+walk 487 path
+room 85
+== Sword training
+walk 914 bridge
+room 57
+give 568 fish to 655 troll
+room 85
+walk 916 house
+room 43
+open 591 door
+say better than the Sword Master
+say I do so
+say I do so
+say I do so
+chat I do so | 30 pieces | check it out | *
+walk 592 path
+room 85
+go 72 90
+train 14
+== The Sword Master
+walk 917 village
+room 33
+walk 427 archway
+room 35
+walk 451 archway
+room 34
+enter 437 door
+room 30
+talk 394 storekeeper or use 399 bell
+chat Sword Master of | test it out
+enter 387 door
+room 34
+follow 11 to 38
+walk 487 path
+room 85
+follow 11 to 61
+talk 744
+say kill you
+fight
+while owner 596 != 1 # the T-shirt that proves it
+talk 744
+fight
+end
+walk 743 path
+room 85
+== The Governor's mansion
+walk 911 fork
+room 218
+walk 685 path
+room 215
+pickup 678 plants # yellow flowers, for the poodles
+own 689 yellow petal
+walk 687 path
+room 218
+walk 687 path
+room 85
+walk 917 village
+room 33
+walk 427 archway
+room 35
+walk 451 archway
+room 34
+walk 436 archway
+walk 431 Governor's mansion
+room 36
+use 689 yellow petal on 566 hunk of meat
+use 566 meat with condiment on 467 poodles
+room 36
+enter 465 door
+room 53
+enter 632 door
+== A file for the prisoner
+enter 633 door
+room 36
+walk 466 trail
+room 34
+walk 435 town
+walk 434 doorway
+room 31
+talk 405 prisoner
+walk 400 doorway
+room 34
+enter 437 door
+room 30
+talk 394 storekeeper or use 399 bell
+chat breath mint | browse
+enter 387 door
+room 34
+walk 434 doorway
+room 31
+give 395 mints to 405 prisoner
+chat happen to have a file | *
+give 640 gopher repellent to 405 prisoner
+== The idol
+open 420 cake
+walk 400 doorway
+room 34
+walk 436 archway
+walk 431 Governor's mansion
+room 36
+enter 465 door
+room 53
+walk 637 gaping hole
+chat *
+open 633 door # Fester is waiting outside
+chat Buzz off | *
+room 42
+pickup 578 fabulous idol
+walk 905 dock
+room 33
+== The Lost Treasure
+walk 426 cliffside
+room 38
+walk 487 path
+room 85
+walk 911 fork
+room 218
+walk 685 path
+room 215
+walk 688 path
+room 220
+walk 685 path
+room 210
+walk 688 path
+room 214
+walk 685 path
+room 208
+walk 688 path
+room 219
+walk 685 path
+room 207
+walk 685 path
+room 211
+walk 687 path
+room 216
+walk 688 path
+room 201
+walk 685 path
+room 64
+use 396 shovel on 749
+walk 750 forest path
+room 85
+== A crew
+walk 917 village
+chat *
+walk 905 dock
+room 33
+enter 428 door
+room 28
+talk 322 cook
+chat *
+pickup 366 mug
+pickup 365 mug
+pickup 364 mug
+pickup 363 mug
+pickup 362 mug
+enter 316 door
+room 41
+use 362 mug on 569 barrel
+enter 570 door
+room 28
+enter 315 door
+room 33
+walk 427 archway
+room 35
+use 362 m on 363 mug # the grog eats through the mugs
+walk 451 archway
+room 34
+use 363 m on 364 mug
+walk 434 doorway
+room 31
+use 364 m on 403 lock
+walk 400 doorway
+room 34
+walk 433 archway
+room 35
+walk 450 archway
+room 33
+walk 426 cliffside
+room 38
+walk 487 path
+room 85
+walk 918 Sword Master
+room 61
+talk 744
+chat KIDNAPPED
+room 61
+walk 743 path
+room 85
+walk 910 shore
+room 48
+use 377 chicken on 603 cable
+enter 598 door
+room 37
+chat *
+open 478 door
+touch 478
+== A ship from Stan
+use 377 chicken on 604 cable
+walk 599 path
+room 85
+walk 915 lights
+room 59
+say best ship
+say on credit
+say second thought
+say think about it
+room 85
+walk 917 village
+room 33
+walk 427 archway
+room 35
+walk 451 archway
+room 34
+enter 437 door
+room 30
+talk 394 storekeeper or use 399 bell
+say note of credit
+say of course I do
+say foul-smelling pirate
+chat Sword Master of
+safe
+own 397
+enter 387 door
+room 34
+walk 433 archway
+room 35
+walk 450 archway
+room 33
+walk 426 cliffside
+room 38
+walk 487 path
+room 85
+walk 915 Ship
+room 59
+say that much to spend
+say credit from the storekeeper
+say talk extras
+say live without
+say live without
+say live without
+say live without
+say live without
+say live without
+say live without
+say Enough about extras
+say like to make you an offer
+say 2000
+say like to make you an offer
+say 3000
+say like to make you an offer
+say 4000
+say like to make you an offer
+say 5000
+walk 698 path
+room 85
+walk 917 village
+chat *
+== The voyage
+room 7
+pickup 75 feather pen
+open 83 drawer
+pickup 82 ink
+walk 84 door
+room 19
+walk 254 hatch
+room 9
+walk 107 door
+room 14
+pickup 165 pot
+open 163 cupboard
+open 168 cereal
+open 164 cereal # there's a prize inside
+look 157
+walk 166 ladder
+room 9
+walk 106 hatch
+room 8
+open 92 chest
+look 92 chest
+own 104 wine
+pickup 91 rope
+pickup 90 kegs
+own 101
+walk 89 ladder
+room 9
+walk 105 ladder
+room 19
+walk 258 rope ladder
+room 17
+pickup 238 Jolly Roger
+walk 237 ship deck
+room 19
+enter 253 door
+room 7
+use 157 small key on 79 cabinet
+open 81 chest
+look 77 chest
+own 85
+own 88 cinnamon
+use 85 # the recipe
+walk 84 door
+room 19
+walk 254 hatch
+room 9
+walk 107 door
+room 14
+use 82 ink on 158 cooking pot
+use 238 Jolly Roger on 158 cooking pot
+use 164 cereal on 158 cooking pot
+use 104 wine on 158 cooking pot
+use 395 breath mints on 158 cooking pot
+use 88 cinnamon on 158 cooking pot
+use 377 chicken on 158 cooking pot
+use 101 gunpowder on 158 cooking pot
+until var 244 = 3
+look 161 red hot fire # he only gets up
+use 442 map on 161 red hot fire
+own 167 flaming mass
+use 165 pot
+walk 166 ladder
+room 9
+walk 106 hatch
+room 8
+pickup 90 kegs
+own 101 gunpowder
+walk 89 ladder
+room 9
+walk 105 ladder
+room 19
+use 101 gunpowder in 257 cannon nozzle
+use 91 rope on 256 cannon
+use 167 flaming mass on 252 fuse
+walk 257 cannon nozzle
+room 1 or 20
+== Monkey Island
+pickup 265 banana
+pickup 271 piece of paper
+walk 261 jungle
+room 2
+cross 28 to 3
+walk 44 fort
+room 80
+pickup 881 rope
+push 883 cannon
+pickup 885 cannon ball
+pickup 887 gunpowder
+own 884 gunpowder
+pickup 882 spyglass
+own 885
+walk 886 path
+room 3
+cross 39 to 4
+walk 51 river fork
+room 15
+pickup 169 rock
+look 169 rock # it's flint
+walk 170 footholds
+room 16
+push 234 primitive art
+push 234 primitive art
+walk 232 footholds
+room 11
+push 116 rock
+walk 115 path down
+room 16
+walk 233 path down
+room 15
+use 884 gunpowder on 176 dam
+use 169 flint on 885 cannon ball
+room 4
+walk 59 pond
+room 40
+pickup 561 rope
+walk 554 jungle
+room 4
+cross 46 to 2
+walk 35 crack
+room 18
+use 881 rope on 248 branch
+use 561 rope on 249 stump
+pickup 245 oars
+own 245
+walk 244 jungle
+room 2
+walk 30 beach
+room 20
+pickup 270 bananas
+use 245 oars on 263 rowboat
+room 2
+cross 33 to 5
+cross 64 to 6
+walk 71 beach
+room 132
+walk 16 jungle
+room 6
+walk 72 village
+room 25
+pickup 304 bowl of fruit
+go 400 138 # the natives come home
+chat *
+room 27
+pickup 310 skull
+pull 309 loose board
+walk 309 hole
+room 6
+walk 71 beach
+room 132
+walk 17 rowboat
+room 6
+cross 70 to 5
+cross 65 to 2
+walk 30 beach
+room 20
+walk 261 jungle
+room 2
+walk 2 monkey
+room 21
+while owner 265 = 1 # he doesn't take it when he's hanging from something
+give 265 banana to 2 monkey
+wait 30
+end
+while owner 266 = 1
+give 266 banana to 2 monkey
+wait 30
+end
+while owner 267 = 1
+give 267 banana to 2 monkey
+wait 30
+end
+while owner 282 = 1
+give 282 banana to 2 monkey
+wait 30
+end
+while owner 283 = 1
+give 283 banana to 2 monkey
+wait 30
+end
+until var 145 = 5
+walk 274 jungle
+room 2
+cross 29 to 4
+cross 47 to 5
+walk 63 clearing
+room 12
+pull 144 nose # it opens the gate for as long as he hangs from it
+until state 142 = 1
+go 699 126
+until state 142 = 0
+until state 142 = 1 # the monkey does the same
+walk 133 gigantic monkey head
+room 69
+pickup 761 wimpy little idol
+look 761
+walk 756 monkey grounds
+room 12
+walk 134 jungle
+room 5
+cross 62 to 4
+cross 46 to 2
+walk 30 beach
+room 20
+walk 263 rowboat
+room 2
+cross 33 to 5
+cross 64 to 6
+walk 71 beach
+room 132
+walk 16 jungle
+room 6
+walk 72 village
+room 25
+go 240 138
+go 400 138 # they come home again
+chat mighty pirate | *
+give 761 wimpy little idol to 303 cannibals
+until personroom 5 = 0
+enter 285 door
+room 27
+pickup 314 banana picker
+enter 307 door
+room 25
+give 314 banana picker to 281 Herman
+until owner 269 = 1
+walk 290 jungle
+room 6
+walk 72 village
+room 25
+chat something | 30 dead | Where are LeChuck | How do I get to these catacombs | Can I see it | *
+own 902
+give 902 leaflet to 292 friendly natives
+until owner 293 = 1
+walk 290 jungle
+room 6
+walk 71 beach
+room 132
+walk 17 rowboat
+room 6
+cross 70 to 5
+walk 60 beach
+room 131
+walk 23 jungle
+room 5
+walk 63 clearing
+room 12
+walk 133 gigantic monkey head
+room 69
+use 269 key on 767 gigantic monkey ear
+room 12
+walk 133 gigantic monkey head
+room 65
+go 250 115
+until bit 536 = 1 # he has something to say about mushrooms
+walk 755 cave
+room 39
+head to 70
+talk 293 head
+chat please have that necklace | Why can't I | pleeeeease | Pretty please? | Pretty PRETTY | sugar on top | take it | hurt you | Bite me | dropkick | *
+own 294
+use 294 necklace
+walk 769 ghost ship
+room 77
+
+enter 838 door
+room 72
+use 732 magnetic compass on 799 key
+own 799
+walk 794 door
+room 77
+walk 841 hatch
+room 73
+walk 800 passage
+room 75
+pickup 820 ghost feather
+use 799 key on 824 hatch
+enter 824 hatch
+room 74
+walk 811 ladder
+room 75
+walk 822 passage
+room 73
+use 820 feather on 804 sleeping ghost # his feet
+use 820 feather on 804 sleeping ghost
+until state 802 = 1
+pickup 802 jug
+walk 800 passage
+room 75
+enter 824 hatch
+room 74
+use 802 jug on 807 dish
+pickup 806 cooking grease
+walk 811 ladder
+room 75
+walk 822 passage
+room 73
+walk 801 ladder
+room 77
+use 815 grease on 840 door
+enter 840 door
+room 71
+pickup 788 ghost tools
+own 788
+walk 789 door
+room 77
+walk 841 hatch
+room 73
+walk 800 passage
+room 75
+use 788 ghost tools on 821 glowing crate
+look 821 glowing crate
+own 823 # the voodoo root
+walk 822 passage
+room 73
+walk 801 ladder
+room 77
+walk 855 cave
+room 70
+walk 768 cave
+chat *
+walk 290 jungle
+room 70
+chat What happened to the ship | Balmy | doing that with your head | *
+room 83
+walk 905 dock
+chat Swill THIS | *
+walk 905 dock
+room 35
+use 823 seltzer on 440 grim spectre
+wait 100
+walk 451 archway
+room 34
+enter 438 door
+room 78
+chat *
+room 59
+pickup 733 root beer # LeChuck hits him again, and he lands next to it
+pickup 733 root beer
+own 733
+use 733 root beer on 734 LeChuck
+room 89
+say Sure
+say frustration
+read go to sleep

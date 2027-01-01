@@ -1,0 +1,37 @@
+# Nothing is committed unless it's allowed here, so that files with parts of the
+# original game can't be added by accident.
+/*
+!/.gitignore
+!/COPYING
+!/Makefile
+!/build.py
+!/docs/
+!/README.md
+!/src/
+!/tools/
+!/soundfont-test/
+
+/src/*
+!/src/*.cpp
+!/src/*.h
+!/src/*.s
+
+/docs/*
+!/docs/*.md
+!/docs/images/
+/docs/images/*
+# These have art of our own in them. tools/screenshots.py makes them.
+!/docs/images/*.png
+
+/tools/*
+!/tools/*.c
+!/tools/*.cpp
+!/tools/*.h
+!/tools/*.py
+!/tools/*.sh
+!/tools/*.s
+!/tools/playthrough.txt
+!/tools/italian_floppy.map
+
+/soundfont-test/*
+!/soundfont-test/render.py
