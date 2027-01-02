@@ -6,6 +6,7 @@ room 28
 talk 322 important-looking pirates
 chat want to be a pirate | mastering the sword | art of thievery | treasure hunting | running along
 while room 0 = 28 # the cook stops him if he's on his way back already
+until personroom 6 = 0 # in the kitchen, or else this could be the end of his last round
 until personroom 6 = 28
 until personx 6 < 300
 enter 316 door

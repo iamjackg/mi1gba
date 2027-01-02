@@ -597,11 +597,25 @@ static void followHead(int to) {
 	if (!getBit(BIT_HELD)) { actOnItem(VERB_USE, NAVIGATOR); ready(); }
 	int stuck = 0, caves = 0, last = 0, turns = 0, same = 0;
 	int attempt = 0, onward = 0; // the last direction that got him anywhere
+	Point around = ego.pos; // where he's been since arrived
+	int arrived = ticks;
 	int side = K_RIGHT, wiggles = 0; // how many times it has pointed up and down in turn, which it does where a path starts with a step up or down
 	for (int t = 0; room.num != to; t++) {
 		if (t > PATIENCE) fail("the head hasn't found it");
 		int points = vars[V_POINTS];
 		if (!worldVerbs() || points > BACK) { frame(0); continue; }
+		// The two halves of the room get new paths when he goes from one to the other, and they don't always fit together. If he's ended up
+		// on a piece that doesn't lead anywhere, the head points at the wall. Going back gives him other ones.
+		enum { NEARBY = 20, TOO_LONG = 400 };
+		if (abs(ego.pos.x - around.x) > NEARBY || abs(ego.pos.y - around.y) > NEARBY) { around = ego.pos; arrived = ticks; }
+		if (ticks - arrived > TOO_LONG) {
+			int back = onward == K_LEFT ? K_RIGHT : K_LEFT;
+			for (int i = 0; i < 40 && room.num != to; i++) frame(back);
+			around = ego.pos;
+			arrived = ticks;
+			stuck = turns = wiggles = 0;
+			continue;
+		}
 		if (points + last == 1) turns++; // left and right in turn: he's in front of a cave, or walking past a path that goes up or down
 		same = points == last ? same + 1 : 0;
 		if (points > 1 || same > 2) turns = 0;
