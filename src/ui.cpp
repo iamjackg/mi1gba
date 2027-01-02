@@ -24,6 +24,7 @@ enum { V_CUR_VERB = 107, V_DEFAULT_VERB = 111, V_OBJECT = 108, V_PREPOSITION = 1
 enum { EDGE = 16 }; // how close to the sides of a room the D-pad walks
 // The same for the sides of the part that the camera is allowed to show. On the dock, that part only ends when he gets within 11 pixels of its side.
 enum { CAMERA_EDGE = 8 };
+enum { FIT = 190 }; // two people who are closer than this can both be on the screen
 enum { AREA_VERB = 1, AREA_SCENE = 2, LEFT = 1, RIGHT = 2 };
 
 enum { DPAD = K_RIGHT | K_LEFT | K_UP | K_DOWN };
@@ -96,6 +97,7 @@ static u32 lineSkipped; // when. For a moment after it, B only skips, or pressin
 enum { LINE_PAUSE = 30 };
 static bool justSkipped() { return clock - lineSkipped < LINE_PAUSE; }
 static int speaker, partner, quiet; // who spoke last, who the player is talking to, and ticks since then
+static int talkers; // people other than Guybrush who have been taking turns to speak, and fit on the screen together, as bits
 
 // The island map and a few other rooms fill the whole screen, without verbs.
 static bool fullScreen() { return room.height > SCREEN_H - BAR_H; }
@@ -220,6 +222,10 @@ static Point chest(const Actor &a, Point feet) {
 }
 // Where the cross goes. Between ticks, it moves together with the person that it's on.
 static Point crossAt() { return spotPerson ? chest(actors[spotPerson], actorShown(actors[spotPerson])) : spot; }
+// Somebody who's pacing, like Otis in his cell, doesn't get the cross on them, or it would go back and forth too. They
+// only stop for a moment when they turn around.
+enum { STANDING_STILL = 10 }; // ticks
+BIG static u8 walked[NUM_ACTORS]; // how many more ticks they count as walking for
 // The middle of an object, or the closest point to it where a click isn't on something else.
 static void findSpot() {
 	const RoomObj &o = thing(selected);
@@ -233,7 +239,7 @@ static void findSpot() {
 		return findObject(x, y) == o.id && !(who && vars[V_ACTOR_SCRIPTS + who]);
 	};
 	spot = { (s16)(left + w / 2), (s16)(o.y + o.h / 2) };
-	if (person) {
+	if (person && !walked[person]) {
 		Point p = chest(actors[person], actors[person].pos);
 		if (hit(p.x, p.y)) { spot = p; spotPerson = person; return; }
 	}
@@ -380,7 +386,7 @@ void uiRoomChanged() {
 	list = armed = tapped = click = false;
 	prompted = arrived = false;
 	queued = taken = 0;
-	partner = walkRepeat = hidden = doing = 0;
+	partner = talkers = walkRepeat = hidden = doing = 0;
 	if (hand) dropHand = true;
 	hand = todo.verb = 0;
 	bag = false;
@@ -860,6 +866,27 @@ bool uiFrame(int held, u32 now) {
 	return chooseOther();
 }
 
+// The middle of the people in a group, who are bits, and how far apart the ones at the ends are.
+struct Span { int middle, width, people; };
+static Span spanOf(int group, bool before) {
+	int left = 0, right = 0, people = 0;
+	for (int i = 1; i < NUM_ACTORS; i++) {
+		const Actor &a = actors[i];
+		if (!(group >> i & 1) || !a.visible || a.room != room.num) continue;
+		int x = before ? actorFrom(a).x : a.pos.x;
+		if (!people || x < left) left = x;
+		if (!people || x > right) right = x;
+		people++;
+	}
+	return { (left + right) / 2, right - left, people };
+}
+// Whether they can all be on the screen at once.
+static bool fit(int group) { return spanOf(group, false).width < FIT; }
+// The view stops showing who he was talking with once the player sends him somewhere, unless they're still talking.
+static void leavePartner() {
+	if (!speech.shown || vars[V_TALK_ACTOR] != partner) partner = 0;
+}
+
 void uiTick(int held, int pressed) {
 	pressed &= ~taken;
 	taken = 0;
@@ -869,10 +896,17 @@ void uiTick(int held, int pressed) {
 		comingIn = room.num == DOCK;
 	}
 	if (comingIn && (!actors[vars[V_EGO]].moving || !behindCliff(actors[vars[V_EGO]].pos))) comingIn = false;
+	for (int i = 1; i < NUM_ACTORS; i++) walked[i] = actors[i].moving ? (int)STANDING_STILL : walked[i] ? walked[i] - 1 : 0;
 	int who = vars[V_TALK_ACTOR];
 	if (who > 0 && who < NUM_ACTORS && speech.shown) {
 		speaker = who;
-		if (who != vars[V_EGO]) partner = who;
+		if (who != vars[V_EGO]) {
+			if (!partner) talkers = 0;
+			int group = talkers | 1 << who;
+			if (!fit(group)) group = 1 << who | (partner ? 1 << partner : 0); // only the last two
+			talkers = fit(group) ? group : 1 << who;
+			partner = who;
+		}
 		quiet = 0;
 	} else if (!conversation() && ++quiet > 20) partner = 0;
 	if (hint && (s32)(clock - sceneEnd) >= 0) hint = false;
@@ -964,6 +998,7 @@ void uiTick(int held, int pressed) {
 		tapped = false;
 		if (sentenceBusy() && doing == selected) return; // he's on it
 		doing = selected;
+		leavePartner();
 		doingVerb = pendingVerb() ? 0 : mainVerb();
 		hand = 0;
 		if (pendingVerb()) runInputScript(AREA_SCENE, 0, LEFT);
@@ -1017,6 +1052,7 @@ void uiTick(int held, int pressed) {
 			else prompted = true; // until something else is closer
 		}
 		walkRepeat = 2;
+		leavePartner();
 		actorStartWalk(ego, p.x, p.y, -1);
 	} else if (walkRepeat && !--walkRepeat && ego.moving && !sentenceBusy()) {
 		actorAnimate(ego, 252);
@@ -1077,17 +1113,26 @@ static int middleOfScene() {
 }
 // What the view is following. This is only decided once per tick. If it were different at the two ends of the tick, going from one thing to
 // the other would look like somebody walking very quickly, and it wouldn't slow down on the way.
-struct Focus { enum { EGO, BOTH, OTHER } x, y; int person, atX, atY; }; // atX and atY are for things, if person is 0
+// atX and atY are for things, if person is 0. group is for several people who are talking, as bits.
+struct Focus { enum { EGO, BOTH, OTHER, GROUP } x, y; int person, atX, atY, group; };
 static Focus chooseFocus() {
-	Focus f = { Focus::EGO, Focus::EGO, 0, 0, 0 };
+	Focus f = { Focus::EGO, Focus::EGO, 0, 0, 0, 0 };
 	const Actor &ego = actors[vars[V_EGO]];
 	bool there = false;
 	if (partner && actors[partner].room == room.num) { f.person = partner; f.atX = actors[partner].pos.x; there = true; }
 	else if (selected && !prompted && control()) { inView(thing(selected), &f.atX); there = true; }
-	if (there) {
+	// When people take turns to speak and fit together, the view stays between them instead of going from one to the other.
+	int group = partner && fit(talkers) && spanOf(talkers, false).people > 1 ? talkers : 0;
+	int everybody = group | (ego.visible && ego.room == room.num) << vars[V_EGO];
+	if (group && fit(everybody)) group = everybody;
+	else if (speaker == vars[V_EGO]) group = 0;
+	if (group) {
+		f.x = Focus::GROUP;
+		f.group = group;
+	} else if (there) {
 		// Show both if they fit, or else whoever spoke last.
 		int d = f.atX - (ego.room == room.num ? (int)ego.pos.x : camX);
-		if (d > -190 && d < 190) f.x = Focus::BOTH;
+		if (d > -FIT && d < FIT) f.x = Focus::BOTH;
 		else if (!partner || speaker != vars[V_EGO]) f.x = Focus::OTHER;
 	}
 	if (selected && !prompted && control()) {
@@ -1121,6 +1166,7 @@ static int wantedX(const Focus &f, bool before) {
 	int focus = here ? place(ego) : camera, other = f.person ? place(actors[f.person]) : f.atX;
 	if (f.x == Focus::BOTH) focus = (focus + other) / 2;
 	if (f.x == Focus::OTHER) focus = other;
+	if (f.x == Focus::GROUP) focus = spanOf(f.group, before).middle;
 	// If the camera is on its way somewhere, the view can be there already. Otherwise it would be pushed away and then come back.
 	bool ahead = !inHalves();
 	int want = focus - SCREEN_W / 2, from = (ahead && camDest < camera ? camDest : camera) - 160, to = (ahead && camDest > camera ? camDest : camera) + 160 - SCREEN_W;
@@ -1184,6 +1230,11 @@ void uiAimView(bool snap) {
 		if (free) { roaming = roaming || snap || calm > PAUSE || actorFrom(ego).x != ego.pos.x; goal = camDest; }
 		else if (snap || inHalves() || (camDest != goal && camFollow != vars[V_EGO])) roaming = false;
 		Focus focus = chooseFocus();
+		// Using something can take control away for a moment. The view keeps showing it, unless he walks off or the camera moves.
+		static Focus kept;
+		static Point stood;
+		if (control()) { kept = focus; stood = ego.pos; }
+		else if (roaming && !kept.person && !focus.person && !kept.group && !focus.group && ego.pos.x == stood.x && ego.pos.y == stood.y) focus = kept;
 		static int stay = -1, side; // where the view waits for Guybrush after the shopkeeper has left, or -1
 		int was = wantedX(focus, true), want = wantedX(focus, false);
 		if (snap) stay = -1;

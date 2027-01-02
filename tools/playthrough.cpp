@@ -1,6 +1,6 @@
 // Plays the game on a PC by following a script like tools/playthrough.txt, with the same buttons that the player has.
 //
-//   playthrough PACK SCRIPT [-v] [-q] [-sSEED] [-wFILE] [-dDIR] [-lFILE] [-m] [-h] [-t] [-c]
+//   playthrough PACK SCRIPT [-v] [-q] [-sSEED] [-wFILE] [-dDIR] [-lFILE] [-m] [-h] [-t] [-c] [-pFILE]
 //
 // It stops at the first step that doesn't work, says what could have been done instead, and writes a picture of the screen to DIR/stuck.ppm.
 // -v prints everything that's said, -q leaves out the steps, -s changes the random numbers, and -w writes the state of the game after each step to a file.
@@ -9,6 +9,8 @@
 // -t plays with the text only, without the voices.
 // -l plays in Italian, with the list of phrases that tools/phrases.py makes, because the script has words in English.
 // -c changes the language all the time, also while somebody is talking. It needs -l too.
+// -p writes to FILE each time that the view moves although Guybrush and the game's camera stay where they are, which is for finding movements that
+//    aren't worth making. Ones that come back within a few seconds are marked, and at the end they're counted by room and reason, with the small ones.
 //
 // The script has one step per line, and # starts a comment. Things and people have their number in the game's data, and then a part of their name, which is
 // checked so that the script can be read without looking the numbers up. VERB is walk, open, close, push, pull, look, pickup, talk, use, give or touch.
@@ -49,6 +51,7 @@
 #include <stdlib.h>
 #include <strings.h>
 #include <algorithm>
+#include <map>
 #include <string>
 #include <vector>
 using std::string;
@@ -148,6 +151,75 @@ void plat_copy(void *d, const void *s, int n) { memcpy(d, s, n); }
 void plat_clear(void *d, int n) { memset(d, 0, n); }
 }
 
+// ---- The view's own movements (-p) ------------------------------------------
+struct Pan {
+	int room, line, from, fromY, to, toY, far, start, end;
+	bool game, walked, cycled; // the game's camera moved, Guybrush walked, or L or R chose something
+	string why;
+};
+static FILE *pans;
+static Pan pan;
+static bool panning;
+static std::map<string, int> bounces, nudges; // how many times each one happened
+// What the view is going to.
+static string reason() {
+	Focus f = chooseFocus();
+	string why = !control() ? "cutscene" : conversation() ? "conversation" : "control";
+	if (f.group) {
+		why += ", between";
+		for (int i = 1; i < NUM_ACTORS; i++) if (f.group >> i & 1) why += " " + std::to_string(i);
+		return why;
+	}
+	if (f.person) return why + ", to person " + std::to_string(f.person) + " " + (actors[f.person].name ? name(f.person) : "");
+	if (f.x != Focus::EGO || f.y != Focus::EGO) return why + ", to " + std::to_string(thing(selected).id) + " " + name(thing(selected).id);
+	return why + ", to Guybrush";
+}
+static void endPan() {
+	enum { SOON = 50, CLOSE_BY = 8, SMALL = 24 };
+	static Pan before; // the last one that was written
+	if (!panning) return;
+	panning = false;
+	if (pan.game || pan.walked || pan.cycled) return;
+	bool back = before.room == pan.room && pan.start - before.end < SOON && abs(pan.to - before.from) <= CLOSE_BY && abs(pan.toY - before.fromY) <= CLOSE_BY && before.far >= 2;
+	fprintf(pans, "line %4d tick %6d room %2d: %3d,%2d -> %3d,%2d (%3d px, %2d ticks) %s%s\n", pan.line, pan.start, pan.room, pan.from, pan.fromY, pan.to, pan.toY,
+		pan.far, pan.end - pan.start + 1, pan.why.c_str(), back ? "  [there and back]" : "");
+	string where = "room " + std::to_string(pan.room) + ": ";
+	if (back) bounces[where + before.why + " / " + pan.why]++;
+	else if (pan.far < SMALL) nudges[where + pan.why]++;
+	before = pan;
+}
+static void watchView(int held) {
+	enum { STILL = 3, AFTER_CYCLING = 3 };
+	static struct { int room, x, y, cam; Point ego; } last;
+	static int cycled = -AFTER_CYCLING;
+	Point ego = actors[vars[V_EGO]].pos;
+	if (held & (K_L | K_R)) cycled = ticks;
+	bool moved = viewX != last.x || viewY != last.y;
+	if (room.num != last.room) { endPan(); moved = false; } // a cut
+	if (moved && !panning) {
+		panning = true;
+		pan = { room.num, line, last.x, last.y, 0, 0, 0, ticks, ticks, false, false, false, reason() };
+	}
+	if (panning) {
+		pan.game |= camX != last.cam;
+		pan.walked |= ego.x != last.ego.x || ego.y != last.ego.y;
+		pan.cycled |= ticks - cycled < AFTER_CYCLING;
+		if (moved) {
+			pan.end = ticks;
+			pan.to = viewX; pan.toY = viewY;
+			pan.far = std::max({ pan.far, abs(viewX - pan.from), abs(viewY - pan.fromY) });
+		} else if (ticks - pan.end > STILL) endPan();
+	}
+	last = { room.num, viewX, viewY, camX, ego };
+}
+static void countPans(const char *title, const std::map<string, int> &counts) {
+	std::vector<std::pair<int, string>> most;
+	for (auto &c : counts) most.push_back({ c.second, c.first });
+	std::sort(most.rbegin(), most.rend());
+	fprintf(pans, "\n%s\n", title);
+	for (auto &m : most) fprintf(pans, "%5d  %s\n", m.first, m.second.c_str());
+}
+
 static struct { int room; Point at; } lastSeen[NUM_ACTORS]; // where everybody was before they left the room that Guybrush is in
 static void frame(int held) {
 	static string said;
@@ -164,6 +236,7 @@ static void frame(int held) {
 		uiFrame(held, ++now);
 	}
 	drawScene();
+	if (pans) watchView(held);
 	for (int i = 1; i < NUM_ACTORS; i++) if (actors[i].room == room.num) lastSeen[i] = { room.num, actors[i].pos };
 	bool talking = speech.shown && vars[V_TALK_ACTOR] != 0xFF;
 	static string lastLine;
@@ -680,6 +753,7 @@ int main(int argc, char **argv) {
 		else if (!strncmp(a, "-s", 2)) seed = atoi(a + 2);
 		else if (!strncmp(a, "-d", 2)) dir = a + 2;
 		else if (!strncmp(a, "-l", 2)) loadPhrases(a + 2);
+		else if (!strncmp(a, "-p", 2)) { if (!(pans = fopen(a + 2, "w"))) { perror(a + 2); return 1; } }
 		else if (!strncmp(a, "-w", 2)) { if (!(states = fopen(a + 2, "w"))) { perror(a + 2); return 1; } }
 		else return 2;
 	}
@@ -740,6 +814,11 @@ int main(int argc, char **argv) {
 		int h = listHints && canAdvise() ? findHint() : lastHint;
 		if (h != lastHint) printf("  %4d room %d, hint %d: %s\n", line, room.num, h + 1, h < 0 ? "none" : hintText(h, hintSteps(h) - 1));
 		lastHint = h;
+	}
+	if (pans) {
+		endPan();
+		countPans("There and back, by room and reasons:", bounces);
+		countPans("Small ones, by room and reason:", nudges);
 	}
 	printf("%s  The end of the script, after %d ticks\n", clockText().c_str(), ticks);
 	if (listMute) printf("  %d of %d spoken lines didn't have a voice\n", mute, spoken);
