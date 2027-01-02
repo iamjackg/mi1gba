@@ -404,14 +404,39 @@ static bool within(const Actor &ego, const RoomObj &o) {
 	int w = WIDTH * ego.scalex / 255, h = HEIGHT * ego.scaley / 255, reach = w > LEAST ? w : (int)LEAST;
 	return apart(ego.pos.x - w / 2, ego.pos.x + w / 2, o.x, o.x + o.w) <= reach && apart(ego.pos.y - h, ego.pos.y, o.y, o.y + o.h) <= reach;
 }
+// Exits at the side of a room where the floor goes on past the place where he'd use them, without anything to do there. The D-pad stops him
+// at that place, or he'd have to walk back to go through. Exits with something else to use past them can't be here, because that
+// wouldn't be selected on its own anymore.
+struct Stop { u16 obj; u8 side; };
+static const Stop stops[] = { { 315, LEFT }, { 316, RIGHT }, { 307, RIGHT }, { 387, LEFT }, { 436, LEFT }, { 450, RIGHT }, { 570, LEFT },
+	{ 737, LEFT }, { 789, RIGHT }, { 794, RIGHT }, { 800, RIGHT }, { 801, LEFT }, { 822, LEFT } };
+// The places between which the D-pad can take him. If a scene has left him past one of them, he can't go any further from it.
+struct Range {
+	int from, to;
+	bool leaves(Point was, Point p) const { return (p.x < from && p.x < was.x) || (p.x > to && p.x > was.x); }
+};
+static Range betweenStops(Actor &ego) {
+	enum { BEYOND = 80 }; // if he's further past it than this, he's in another part of the room, like the other side of the archway in the town
+	Range r = { -0x7FFF, 0x7FFF };
+	for (int i = 1; i <= room.numObjs; i++) for (const Stop &s : stops) {
+		const RoomObj &o = room.objs[i];
+		if (o.id != s.obj) continue;
+		int x = nearestWalkable(ego, o.walk.x, o.walk.y, 0).x;
+		if (s.side == LEFT && ego.pos.x > x - BEYOND) r.from = x;
+		if (s.side == RIGHT && ego.pos.x < x + BEYOND) r.to = x;
+	}
+	return r;
+}
 // What gets selected when the player hasn't chosen anything, or 0. Ways out have to be close to where he'd stand to
 // use them. Other things can also be close to him, because some have that place far away from them. If there are
-// several, it's the one with the closest place, so standing there always selects it.
+// several, it's the one with the closest place. Which way he's looking can make up for a small difference, because things that are next to each
+// other are often used from different directions, like the front door of the SCUMM Bar and the pirate at the table.
 static int nearby() {
 	const int nearX = fullScreen() ? 12 : 40, nearY = fullScreen() ? 10 : 24;
 	enum { SLACK = 32 }; // how far the point to walk to can be from where he can really walk
 	enum { STANDING = 16 }; // the same for things that are further from him
 	enum { KEEP = 6 }; // how much closer something else has to be, so the selection doesn't flicker
+	enum { FACING = 12 }; // the same, if he isn't looking the way that he would to use it and the other one is
 	Actor &ego = actors[vars[V_EGO]];
 	if (ego.room != room.num || getBit(5 + vars[V_EGO])) return 0; // the script wants him to stay put
 	int best = 0, bestDist = 0x7FFFFFFF;
@@ -436,6 +461,7 @@ static int nearby() {
 		if (out ? dx > nearX || dy > nearY : !close && (dx > STANDING || dy > STANDING)) continue;
 		int dist = dx > dy ? dx + dy / 2 : dy + dx / 2; // roughly
 		if (i == selected) dist -= KEEP;
+		if (!fullScreen() && dirToOld(ego.moving ? ego.targetFacing : ego.facing) == (o.dir & 3)) dist -= FACING;
 		if (dist < bestDist) { bestDist = dist; best = i; }
 	}
 	return best;
@@ -1031,15 +1057,26 @@ void uiTick(int held, int pressed) {
 		if (to > room.width || to <= from) to = room.width;
 		from += from ? (int)CAMERA_EDGE : (int)EDGE;
 		to -= to < room.width ? (int)CAMERA_EDGE : (int)EDGE;
+		Range range = betweenStops(ego);
+		if (from < range.from) from = range.from;
+		if (to > range.to) to = range.to;
 		int tx = ego.pos.x + dx * 24;
 		if (dx > 0 && tx > to) tx = ego.pos.x > to ? (int)ego.pos.x : to;
 		if (dx < 0 && tx < from) tx = ego.pos.x < from ? (int)ego.pos.x : from;
 		Point p;
 		if (!pathStep(ego, dx, dy, p)) p = nearestWalkable(ego, tx, ego.pos.y + dy * 12, 0);
+		// The closest place can still be past a stop, if the floor ends at an angle. Then he only goes as far up or down as he can without that.
+		for (int far = 10; range.leaves(ego.pos, p); far -= 2) p = far ? nearestWalkable(ego, tx, ego.pos.y + dy * far, 0) : ego.pos;
 		if (behindCliff(p)) p = OUT;
 		if (p.x > PLANK_X && birdFlying()) return;
-		// If there's nowhere to go, he carries on with whatever he's doing.
-		if (p.x == ego.pos.x && p.y == ego.pos.y) return;
+		// If there's nowhere to go, he carries on with whatever he's doing, or turns that way.
+		if (p.x == ego.pos.x && p.y == ego.pos.y) {
+			int dir = dy ? (dy > 0 ? 180 : 0) : dx > 0 ? 90 : 270;
+			if (ego.moving || sentenceBusy() || isRunning(CLICK_SCRIPT) || dirToOld(ego.facing) == dirToOld(dir)) return;
+			if (selected && !(hand && !usedWith(hand))) prompted = true;
+			actorTurn(ego, dir);
+			return;
+		}
 		// The notice about the poodles waits for a click, and the original can't be walked around without any.
 		if (numSigns && vars[V_VERB_SCRIPT] != WORLD_VERB_SCRIPT) {
 			vars[V_VIRT_MOUSE_X] = ego.pos.x;

@@ -17,7 +17,7 @@ If you forget what a button does, press Start and choose "Controls".
 
 To leave a room, walk up to an exit. When you're close enough, you'll see an arrow pointing towards it: press A to go through it.
 
-For everything else, walk up to it. Once you're within about one Guybrush of something, you'll see the cross from the original game on it. That means it's **selected**, and at the bottom of the screen, in the verb bar, you'll see what you can do with it, like "Talk to pirate". If there's an A button in front of those words, press A to do it.
+For everything else, walk up to it. Once you're within about one Guybrush of something, you'll see the cross from the original game on it. If there are two things next to each other, try turning Guybrush around with the D-pad: in the SCUMM Bar, you'll get the front door if he's looking left, and the pirate next to it if he's looking down. That means it's **selected**, and at the bottom of the screen, in the verb bar, you'll see what you can do with it, like "Talk to pirate". If there's an A button in front of those words, press A to do it.
 
 You can use some things in **more than one way**. For those, you'll also see the B button in the bottom left corner of the picture:
 

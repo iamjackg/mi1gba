@@ -16,6 +16,7 @@
 // shot:FILE writes a picture of the screen, and choice: waits until there are lines to choose from.
 // unseen:TICKS checks for how long Guybrush has been outside of the screen while the player controls him, and flights:COUNT how many times the
 // bird behind the kitchen has come back from a flight.
+// selected:OBJECT checks what's selected, and column:X how far from the left side of the room he is.
 // hint:NUMBER checks which hint fits, with the numbers that playthrough -h uses, and step: which part of it is on the screen, from 1.
 // badge: checks the badge of the first saved game, as a number (see src/save.h). sfx:, voices:, dialogue: (0 for both, 1 for voices and 2 for text), language: (0 for English and 1 for Italian) and speaker: check whether the game is waiting, and the settings of the pause menu. playing:SOUND and quiet:SOUND check the sound, and talking:1 or talking:0 whether there's a voice. What's said is printed.
 //
@@ -180,6 +181,8 @@ static void run(char **steps, int n) {
 		else if (is("sfx")) { if (soundVolume(EFFECTS_VOLUME) != arg) fail(s); }
 		else if (is("speaker")) { if (soundOnSpeaker() != !!arg) fail(s); }
 		else if (is("badge")) { SaveInfo info; if (!saveInfo(0, info) || info.badge != arg) fail(s); }
+		else if (is("selected")) { if (uiSelected() != arg) { printf("  it's %d\n", uiSelected()); fail(s); } }
+		else if (is("column")) { int x = actors[vars[V_EGO]].pos.x; if (x != arg) { printf("  he's at %d\n", x); fail(s); } }
 		else if (is("hint")) { if (findHint() + 1 != arg) { printf("  it's %d\n", findHint() + 1); fail(s); } }
 		else if (is("step")) { if (uiHintStep() != arg) fail(s); }
 		else if (is("room")) { if (room.num != arg) fail(s); }
@@ -268,6 +271,11 @@ static const struct { const char *name; int room; const char *items, *steps[12];
 	{ "ask the lookout a question that's divided into two lines", 38, "", { "on:489", "say:111111111", "said:obviously blind" } },
 	{ "keep walking onto the plank, which makes the bird fly for longer each time", 41, "", { "hold:r", "on:564", "hold:r115", "flights:4" } },
 	{ "walk away from the end of the dock, where the camera is held back", 83, "", { "on:905", "room:33", "hold:l200", "on:426", "room:38" } },
+	{ "stop at the front door of the SCUMM Bar, and look down at the pirate next to it", 28, "", { "hold:l150", "column:68", "selected:315", "hold:d10", "selected:342", "hold:l5", "selected:315" } },
+	{ "stop at the kitchen door from the SCUMM Bar", 28, "", { "hold:r300", "column:593", "selected:316" } },
+	{ "stop at the door in the kitchen, and fill a mug at the barrel next to it", 41, "362", { "hold:r", "hold:l100", "column:51", "selected:570", "hold:d", "selected:569", "take:362", "selected:569", "press:A", "said:mug" } },
+	{ "walk up to the chickens in the voodoo shop", 29, "", { "hold:l150", "hold:d30", "hold:l40", "selected:368" } },
+	{ "walk through the archway in the town, and away from it on the other side", 34, "", { "hold:l300", "column:413", "on:436", "hold:l60", "on:431", "room:36" } },
 	{ "walk from the beach to the next part of the map of Monkey Island, and back", 20, "", { "on:261", "room:2", "hold:u30", "hold:l30", "hold:u40", "hold:l60", "hold:u60", "room:3", "hold:d60", "room:2" } },
 	{ "take the tools while the ghost guard is snoring", 71, "", { "wait:60", "other:788", "own:788" } },
 	{ "open the pause menu from the inventory, and keep the fish", 57, "568", { "take:568", "press:ST", "paused:1", "press:B", "paused:0", "on:655", "lost:568" } },
